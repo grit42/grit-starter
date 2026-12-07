@@ -7,6 +7,7 @@ This document provides step-by-step instructions for installing and running the 
 * [Local Installation (Linux)](#local-installation-linux)
 * [Cloud Server Installation](#cloud-server-installation)
 * [Mail Service Configuration](#mail-service-configuration)
+* [Logging with journald (Linux servers)](#logging-with-journald-linux-servers)
 * [Maintaining the App](#maintaining-the-app)
     * [Backup Your Data](#backup-your-data)
     * [Restore Your Data](#restore-your-data)
@@ -260,6 +261,47 @@ SMTP_USER=user@example.com
 SMTP_TOKEN=your_password_or_token
 GRIT_SERVER_URL=https://yourdomain.com
 ```
+
+---
+
+## Logging with journald (Linux servers)
+
+By default Docker keeps container logs in files that are deleted when a container is
+recreated, for example when upgrading grit. On a Linux server you can send the app and
+database logs to journald instead, so they are kept and rotated by the system.
+
+1. Make sure the journal is kept across reboots:
+
+   ```sh
+   sudo mkdir -p /var/log/journal
+   sudo systemctl restart systemd-journald
+   ```
+
+2. In `.env`, uncomment:
+
+   ```sh
+   COMPOSE_FILE=docker-compose.yml:docker-compose.journald.yml
+   ```
+
+3. Recreate the containers:
+
+   ```sh
+   docker compose up -d --force-recreate
+   ```
+
+4. Read the logs:
+
+   ```sh
+   journalctl -t grit-app -f                       # follow the app logs
+   journalctl -t grit-db --since "1 hour ago"      # database logs from the last hour
+   ```
+
+   `docker compose logs` keeps working.
+
+To limit the disk space used by the journal, set for example `SystemMaxUse=2G` in
+`/etc/systemd/journald.conf` and restart `systemd-journald`.
+
+This is not supported by Docker Desktop on Windows and Mac.
 
 ---
 

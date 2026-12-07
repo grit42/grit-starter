@@ -1,0 +1,23 @@
+# Optional: send the app and database logs to journald (Linux servers only).
+#
+# With Docker's default json-file driver, a container's logs are deleted when
+# the container is recreated (e.g. on upgrade). With journald they are kept and
+# rotated by the system, and can be read with journalctl.
+#
+# Enable it by adding this line to .env:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.journald.yml
+#
+# Not supported by Docker Desktop (Windows, Mac).
+
+services:
+  app:
+    logging:
+      driver: journald
+      options:
+        tag: "grit-app"
+
+  db:
+    logging:
+      driver: journald
+      options:
+        tag: "grit-db"
