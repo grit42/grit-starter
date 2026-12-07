@@ -1,7 +1,8 @@
 services:
   db:
     ports:
-      - "5432:5432"
+      # Only reachable from this machine. Use an SSH tunnel for remote access.
+      - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_DB=default
       - POSTGRES_USER=${POSTGRES_USER}
@@ -18,7 +19,9 @@ services:
     depends_on:
       - db
     ports:
-      - "3000:3000"
+      # Only reachable from this machine by default; put a TLS reverse proxy in front.
+      # Set GRIT_BIND_ADDRESS=0.0.0.0 in .env to expose it on all interfaces.
+      - "${GRIT_BIND_ADDRESS:-127.0.0.1}:3000:3000"
     environment:
       - POSTGRES_HOST=db
       - POSTGRES_PORT=5432
