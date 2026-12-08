@@ -236,7 +236,20 @@ This document provides step-by-step instructions for installing and running the 
 
    The `-d` flag runs containers in the background.
 
-5. **Activate the admin account**
+5. **Put a reverse proxy with TLS in front of grit**
+
+   grit and its database only listen on `127.0.0.1` (this machine). Docker
+   bypasses host firewalls such as UFW for published ports, so this keeps them
+   off the internet. Use a reverse proxy (Apache, nginx, Caddy, ...) that
+   terminates TLS for your domain and forwards to `http://127.0.0.1:3000`.
+
+   To reach the database from your computer, use an SSH tunnel:
+
+   ```sh
+   ssh -L 5432:127.0.0.1:5432 user@your-server-ip
+   ```
+
+6. **Activate the admin account**
 
    Visit:
 
